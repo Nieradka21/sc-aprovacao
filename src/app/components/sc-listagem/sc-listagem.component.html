@@ -1,0 +1,92 @@
+<po-page-list
+  p-title="Aprovação de Solicitações de Compra"
+  [p-filter]="filterSettings"
+>
+  <div class="po-row po-mb-2">
+    <po-button
+      p-label="Aprovar Selecionados"
+      p-icon="po-icon-check"
+      p-kind="primary"
+      ,
+      (p-click)="approveSelected()"
+    >
+    </po-button>
+  </div>
+
+  <po-table
+    [p-columns]="columns"
+    [p-items]="scList()"
+    [p-actions]="actions"
+    p-container="shadow"
+    [p-striped]="true"
+    [p-selectable]="true"
+    (p-selected)="onRowSelect($event)"
+    (p-all-selected)="onAllSelected($event)"
+    [p-hide-columns-manager]="true"
+    [p-height]="650"
+    (p-show-more)="showMore()"
+    [p-show-more-disabled]="!hasNext()"
+  >
+  </po-table>
+</po-page-list>
+
+<po-modal
+  #advancedFilterModal
+  p-title="Busca Avançada"
+  [p-primary-action]="advancedFilterPrimaryAction"
+>
+  <form #f="ngForm">
+    <div class="po-row">
+      <po-checkbox-group
+        class="po-md-12"
+        name="status"
+        [ngModel]="filterStatus"
+        p-label="Status da Solicitação"
+        [p-options]="[
+          { label: 'Liberado', value: 'L' },
+          { label: 'Bloqueado', value: 'B' },
+          { label: 'Rejeitado', value: 'R' },
+        ]"
+      >
+      </po-checkbox-group>
+    </div>
+  </form>
+</po-modal>
+
+<po-modal 
+  #modalDetalhes 
+  p-title="Visualizar Solicitação de Compras" 
+  p-size="xl" 
+  [p-primary-action]="fecharModalAcao">
+
+<div class="po-row">
+    <po-info class="po-md-1" p-label="Filial" [p-value]="(scDetalhada.cabecalho?.filial || '---')"></po-info>
+    <po-info class="po-md-2" p-label="Número SC" [p-value]="(scDetalhada.cabecalho?.numero || '---')"></po-info>
+    <po-info class="po-md-4" p-label="Solicitante" [p-value]="(scDetalhada.cabecalho?.solicitante || '---')"></po-info>
+    <po-info class="po-md-2" p-label="Data Emissão" [p-value]="(scDetalhada.cabecalho?.emissao | date:'dd/MM/yyyy') || '---'"></po-info>
+    
+    <po-info class="po-md-3" p-label="Valor Total" [p-value]="(totalDaSC | currency:'BRL') || '---'"></po-info>
+  </div>
+
+  <po-divider p-label="Itens da Solicitação"></po-divider>
+
+  <po-table
+    [p-loading]="isLoadingDetails"
+    [p-items]="scDetalhada.itens"
+    [p-columns]="itemColumns"
+    p-container="light"
+    [p-striped]="true"
+    [p-hide-columns-manager]="true"
+    [p-height]="300"
+    p-text-wrap="true"
+  >
+  </po-table>
+
+  <div *ngIf="isLoadingDetails" class="po-row po-mt-1">
+    <div class="po-md-12 po-text-center">
+      <span class="po-icon po-icon-wait po-mr-1"></span>
+      <span class="po-font-text-small">Sincronizando com Protheus...</span>
+    </div>
+  </div>
+
+</po-modal>
